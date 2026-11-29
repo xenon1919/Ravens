@@ -9,15 +9,7 @@ MAX_RECENT_SIGNALS = 10
 MAX_WEAK_TOPICS = 5
 
 
-def get_or_create_profile(db: Session, student_id: str) -> StudentProfile:
-    """Fetch existing student profile or initialize default starting preferences."""
-    row = db.get(StudentProfileModel, student_id)
-    if row is None:
-        row = StudentProfileModel(student_id=student_id)
-        db.add(row)
-        db.commit()
-        db.refresh(row)
-
+def _row_to_profile(row: StudentProfileModel) -> StudentProfile:
     return StudentProfile(
         student_id=row.student_id,
         language=row.language,
@@ -27,6 +19,17 @@ def get_or_create_profile(db: Session, student_id: str) -> StudentProfile:
         weak_topics=list(row.weak_topics or []),
         recent_signals=list(row.recent_signals or []),
     )
+
+
+def get_or_create_profile(db: Session, student_id: str) -> StudentProfile:
+    """Fetch existing student profile or initialize default starting preferences."""
+    row = db.get(StudentProfileModel, student_id)
+    if row is None:
+        row = StudentProfileModel(student_id=student_id)
+        db.add(row)
+        db.commit()
+        db.refresh(row)
+    return _row_to_profile(row)
 
 
 def update_preferences(db: Session, profile: StudentProfile) -> StudentProfile:
@@ -42,7 +45,22 @@ def update_preferences(db: Session, profile: StudentProfile) -> StudentProfile:
     row.difficulty = profile.difficulty
     db.commit()
     db.refresh(row)
-    return get_or_create_profile(db, profile.student_id)
+    return _row_to_profile(row)
+
+
+def reset_adaptive_signals(db: Session, student_id: str) -> StudentProfile:
+    """Clear learned weak-topic assumptions so style/difficulty never lock permanently."""
+    row = db.get(StudentProfileModel, student_id)
+    if row is None:
+        return get_or_create_profile(db, student_id)
+
+    row.weak_topics = []
+    row.recent_signals = ["Profile signals reset to neutral baseline"]
+    row.difficulty = "intermediate"
+    row.tone = "casual"
+    db.commit()
+    db.refresh(row)
+    return _row_to_profile(row)
 
 
 def _merge_unique(existing: list[str], additions: list[str], limit: int) -> list[str]:
@@ -67,11 +85,12 @@ def apply_qa_signal(db: Session, student_id: str, qa: QAResponse) -> StudentProf
         )
         row.recent_signals = _merge_unique(
             list(row.recent_signals or []),
-            [f"Asked follow-up on: {qa.detected_struggle_topic}"],
+            [f"Voice Q&A follow-up on: {qa.detected_struggle_topic}"],
             MAX_RECENT_SIGNALS,
         )
         db.commit()
-    return get_or_create_profile(db, student_id)
+        db.refresh(row)
+    return _row_to_profile(row)
 
 
 def apply_quiz_signal(
@@ -88,11 +107,12 @@ def apply_quiz_signal(
     signals = list(row.recent_signals or [])
 
     if eval_result.is_correct and eval_result.score >= 0.8:
-        # Remove mastered topic so assumptions are never permanent
         weak_topics = [t for t in weak_topics if t.lower() != topic.lower()]
-        signals = _merge_unique(signals, [f"Mastered check on {topic}"], MAX_RECENT_SIGNALS)
+        signals = _merge_unique(signals, [f"Mastered check on {topic} ({int(eval_result.score * 100)}%)"], MAX_RECENT_SIGNALS)
         if row.difficulty == "beginner":
             row.difficulty = "intermediate"
+        elif row.difficulty == "intermediate" and eval_result.score >= 0.95:
+            row.difficulty = "advanced"
     else:
         additions = eval_result.weak_concepts or [topic]
         weak_topics = _merge_unique(weak_topics, additions, MAX_WEAK_TOPICS)
@@ -108,4 +128,5 @@ def apply_quiz_signal(
     row.weak_topics = weak_topics
     row.recent_signals = signals
     db.commit()
-    return get_or_create_profile(db, student_id)
+    db.refresh(row)
+    return _row_to_profile(row)
