@@ -41,7 +41,7 @@ class DocumentModel(Base):
 
 
 class EpisodeModel(Base):
-    """Generated two-host RevisionRadio audio episode."""
+    """Generated two-host Ravens audio episode."""
 
     __tablename__ = "episodes"
 

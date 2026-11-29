@@ -1,4 +1,4 @@
-# Ravens — RevisionRadio (Hackathon POC)
+# Ravens
 
 Two-host AI audio revision platform built around a modular FastAPI monolith, PostgreSQL + pgvector, Push-to-Talk voice Q&A, and an adaptive learning loop.
 

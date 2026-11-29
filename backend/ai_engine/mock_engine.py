@@ -36,7 +36,7 @@ class MockAIEngine:
         return [
             DialogueTurn(
                 speaker="host_a",
-                text=f"Welcome back to RevisionRadio! Today we are diving into {topic} in a {profile.tone} style.{weak_note}",
+                text=f"Welcome back to Ravens! Today we are diving into {topic} in a {profile.tone} style.{weak_note}",
                 source_chunk_ids=[f"{doc_id}:chunk_1"],
             ),
             DialogueTurn(

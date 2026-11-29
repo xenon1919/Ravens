@@ -56,7 +56,7 @@ export default function App() {
 
   async function handleGenerateEpisode() {
     if (!doc || !topic) return;
-    setStatus("Generating two-host RevisionRadio episode...");
+    setStatus("Generating two-host Ravens audio lesson...");
     try {
       if (profile) await saveProfile(profile);
       const ep = await generateEpisode(doc.doc_id, topic);
@@ -142,7 +142,7 @@ export default function App() {
     <div className="container">
       <header>
         <div>
-          <h1>Ravens — RevisionRadio</h1>
+          <h1>Ravens</h1>
           <small>{status}</small>
         </div>
         <span className="badge">Hackathon POC</span>

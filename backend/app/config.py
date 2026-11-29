@@ -8,9 +8,9 @@ BASE_DIR = Path(__file__).resolve().parents[1]
 
 
 class Settings(BaseSettings):
-    """Central configuration for Ravens RevisionRadio."""
+    """Central configuration for Ravens."""
 
-    app_name: str = "Ravens RevisionRadio"
+    app_name: str = "Ravens"
     use_mock_ai: bool = True
     database_url: str = f"sqlite:///{(BASE_DIR / 'storage' / 'ravens.db').as_posix()}"
     storage_dir: Path = BASE_DIR / "storage"

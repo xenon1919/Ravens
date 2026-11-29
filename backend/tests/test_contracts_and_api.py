@@ -4,7 +4,7 @@ from fastapi.testclient import TestClient
 from app.main import app
 
 
-def test_full_revision_radio_flow():
+def test_full_ravens_flow():
     with TestClient(app) as client:
         # 1. Health
         res = client.get("/api/health")

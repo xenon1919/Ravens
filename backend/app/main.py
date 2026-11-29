@@ -1,4 +1,4 @@
-"""FastAPI application entrypoint for Ravens RevisionRadio."""
+"""FastAPI application entrypoint for Ravens."""
 
 from contextlib import asynccontextmanager
 from fastapi import FastAPI

@@ -31,7 +31,7 @@ class IngestResult(BaseModel):
 
 
 class DialogueTurn(BaseModel):
-    """Single conversational turn in the two-host RevisionRadio episode."""
+    """Single conversational turn in the two-host Ravens episode."""
 
     speaker: Literal["host_a", "host_b"]
     text: str
@@ -79,7 +79,7 @@ class AIEngineProtocol(Protocol):
     def generate_dialogue(
         self, doc_id: str, topic: str, profile: StudentProfile
     ) -> list[DialogueTurn]:
-        """Retrieve relevant passages and generate a grounded two-host radio script."""
+        """Retrieve relevant passages and generate a grounded two-host dialogue script."""
         ...
 
     def answer_question(
