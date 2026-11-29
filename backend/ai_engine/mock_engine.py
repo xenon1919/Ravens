@@ -1,4 +1,4 @@
-"""Mock AI Engine so Person A can build & test UI, STT/TTS, and Adaptive Loop immediately."""
+"""Mock AI Engine so Rishi can build & test UI, STT/TTS, and Adaptive Loop immediately."""
 
 from app.contracts import (
     DialogueTurn,

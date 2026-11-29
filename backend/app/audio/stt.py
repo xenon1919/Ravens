@@ -1,4 +1,4 @@
-"""Speech-to-Text (STT) adapter for Push-to-Talk student questions (Person A)."""
+"""Speech-to-Text (STT) adapter for Push-to-Talk student questions (Rishi)."""
 
 from pathlib import Path
 from app.config import settings

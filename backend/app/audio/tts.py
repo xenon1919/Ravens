@@ -1,4 +1,4 @@
-"""Two-host Text-to-Speech (TTS) synthesizer and audio stitcher (Person A)."""
+"""Two-host Text-to-Speech (TTS) synthesizer and audio stitcher (Rishi)."""
 
 import math
 import struct

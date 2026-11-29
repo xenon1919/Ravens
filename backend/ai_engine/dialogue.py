@@ -1,4 +1,4 @@
-"""Grounded Two-Host Conversational Script Generator (Person B)."""
+"""Grounded Two-Host Conversational Script Generator (Kirti)."""
 
 from app.contracts import DialogueTurn, StudentProfile
 
@@ -9,7 +9,7 @@ def build_two_host_dialogue(
     passages: list[dict],
     profile: StudentProfile,
 ) -> list[DialogueTurn]:
-    """TODO (Person B): Prompt LLM to produce structured DialogueTurn JSON grounded in passages.
+    """TODO (Kirti): Prompt LLM to produce structured DialogueTurn JSON grounded in passages.
 
     Must respect profile.language, profile.tone, profile.difficulty, and profile.weak_topics.
     """

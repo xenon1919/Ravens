@@ -1,4 +1,4 @@
-"""Adaptive learning loop (Person A: Student profile state & session adjustments)."""
+"""Adaptive learning loop (Rishi: Student profile state & session adjustments)."""
 
 from sqlalchemy.orm import Session
 

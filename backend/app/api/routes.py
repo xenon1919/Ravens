@@ -1,4 +1,4 @@
-"""FastAPI REST API routes for Ravens RevisionRadio (Person A)."""
+"""FastAPI REST API routes for Ravens RevisionRadio (Rishi)."""
 
 from pathlib import Path
 from uuid import uuid4

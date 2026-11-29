@@ -15,12 +15,12 @@ class Settings(BaseSettings):
     database_url: str = f"sqlite:///{(BASE_DIR / 'storage' / 'ravens.db').as_posix()}"
     storage_dir: Path = BASE_DIR / "storage"
 
-    # AI / RAG settings (Friend)
+    # AI / RAG settings (Kirti)
     openai_api_key: str = ""
     llm_model: str = "gpt-4o-mini"
     embedding_model: str = "text-embedding-3-small"
 
-    # Speech settings (You)
+    # Speech settings (Rishi)
     stt_provider: str = "mock"
     tts_provider: str = "mock"
     elevenlabs_api_key: str = ""

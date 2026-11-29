@@ -1,4 +1,4 @@
-"""RAG Retrieval, Grounded Q&A, and Main AI Engine Facade (Person B)."""
+"""RAG Retrieval, Grounded Q&A, and Main AI Engine Facade (Kirti)."""
 
 from app.contracts import (
     DialogueTurn,
@@ -14,7 +14,7 @@ from ai_engine.ingest import extract_and_chunk_pdf, index_chunks_in_pgvector
 
 
 def retrieve_passages(doc_id: str, query: str, top_k: int = 5) -> list[dict]:
-    """TODO (Person B): Query pgvector for top-k relevant textbook passages."""
+    """TODO (Kirti): Query pgvector for top-k relevant textbook passages."""
     raise NotImplementedError("Implement pgvector similarity retrieval here.")
 
 
@@ -34,7 +34,7 @@ class RavensAIEngine:
     def answer_question(
         self, doc_id: str, question_text: str, profile: StudentProfile
     ) -> QAResponse:
-        """TODO (Person B): Retrieve passages, generate grounded answer, run faithfulness eval."""
+        """TODO (Kirti): Retrieve passages, generate grounded answer, run faithfulness eval."""
         passages = retrieve_passages(doc_id, question_text, top_k=4)
         raise NotImplementedError(f"Wire grounded Q&A LLM call using {len(passages)} passages.")
 

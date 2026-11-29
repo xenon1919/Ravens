@@ -1,4 +1,4 @@
-"""Shared integration contracts between App/Audio/Adaptive (Person A) and RAG/LLM Eval (Person B).
+"""Shared integration contracts between App/Audio/Adaptive (Rishi) and RAG/LLM Eval (Kirti).
 
 Both teammates should treat this file as the stable interface boundary.
 """

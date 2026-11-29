@@ -1,4 +1,4 @@
-"""AI Engine package owned by Person B (RAG & LLM Eval Lead).
+"""AI Engine package owned by Kirti (RAG & LLM Eval Lead).
 
 Toggle USE_MOCK_AI=false in .env once real RAG + LLM Eval implementations are ready.
 """
