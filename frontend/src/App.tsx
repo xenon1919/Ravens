@@ -296,7 +296,7 @@ export default function App() {
     if (res.episode) {
       setEpisode(res.episode);
       setEpisodes((prev) => [res.episode!, ...prev]);
-      if (health?.tts_provider === "mock") {
+      if (health?.tts_provider === "mock" || res.episode.audio_url.startsWith("data:audio/wav")) {
         playBrowserDialogue(res.episode.dialogue, res.updated_profile.speed);
       }
     }

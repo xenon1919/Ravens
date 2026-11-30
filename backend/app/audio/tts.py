@@ -186,24 +186,31 @@ def _synthesize_elevenlabs_mp3(output_path: Path, turns: list[DialogueTurn]) -> 
 
 
 def _synthesize_edge_mp3(output_path: Path, turns: list[DialogueTurn], speed: float = 1.0) -> None:
-    """Synthesize two-host Indian neural voices via edge-tts (zero API keys)."""
+    """Synthesize two-host Indian neural voices concurrently via edge-tts (zero API keys)."""
     import edge_tts
 
     pct = round((max(0.75, min(1.5, speed)) - 1.0) * 100)
     rate_str = f"{pct:+d}%"
+    per_call_timeout = 6.0 if os.environ.get("VERCEL") else 30.0
+
+    async def _one_turn(turn: DialogueTurn) -> bytes:
+        voice = "en-IN-NeerjaExpressiveNeural" if turn.speaker == "host_a" else "en-IN-PrabhatNeural"
+        comm = edge_tts.Communicate(turn.text, voice=voice, rate=rate_str)
+        buf = bytearray()
+        async for chunk in comm.stream():
+            if chunk["type"] == "audio":
+                buf.extend(chunk["data"])
+        return bytes(buf)
 
     async def _run() -> bytes:
-        audio_bytes = bytearray()
-        for turn in turns:
-            voice = "en-IN-NeerjaExpressiveNeural" if turn.speaker == "host_a" else "en-IN-PrabhatNeural"
-            comm = edge_tts.Communicate(turn.text, voice=voice, rate=rate_str)
-            async for chunk in comm.stream():
-                if chunk["type"] == "audio":
-                    audio_bytes.extend(chunk["data"])
-        return bytes(audio_bytes)
+        parts = await asyncio.wait_for(
+            asyncio.gather(*(_one_turn(t) for t in turns)),
+            timeout=per_call_timeout,
+        )
+        return b"".join(parts)
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
-        data = pool.submit(asyncio.run, _run()).result(timeout=60)
+        data = pool.submit(asyncio.run, _run()).result(timeout=per_call_timeout + 2.0)
     if not data:
         raise RuntimeError("edge-tts returned empty audio.")
     output_path.write_bytes(data)

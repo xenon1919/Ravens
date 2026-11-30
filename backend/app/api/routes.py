@@ -429,7 +429,7 @@ async def run_voice_command(
             transcript=transcript,
             action="episode",
             spoken_reply=reply,
-            reply_audio_url=synthesize_reply(uuid4().hex[:8], reply, speed=profile.speed),
+            reply_audio_url=ep.audio_url,
             document=loaded_doc,
             episode=ep,
             updated_profile=profile,
