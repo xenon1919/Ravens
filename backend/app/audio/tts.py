@@ -74,6 +74,7 @@ def _stitch_wav_segments(segment_paths: list[Path], output_path: Path, pause_sec
 
 def _synthesize_sapi_wav(output_path: Path, turns: list[DialogueTurn], speed: float) -> None:
     """Synthesize two distinct voices offline via Windows System.Speech."""
+    # Map speed 0.75..1.5 to SAPI rate -3..+4
     sapi_rate = max(-5, min(5, round((speed - 1.0) * 8)))
 
     with tempfile.TemporaryDirectory() as tmp:
@@ -145,6 +146,7 @@ def _synthesize_openai_wav(output_path: Path, turns: list[DialogueTurn], speed: 
                 )
                 resp.raise_for_status()
                 seg_path = tmp_dir / f"turn_{idx}.wav"
+                # Validate readable wav buffer
                 with wave.open(io.BytesIO(resp.content), "rb"):
                     pass
                 seg_path.write_bytes(resp.content)

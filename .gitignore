@@ -18,6 +18,7 @@ frontend/.next/
 
 # Runtime storage
 backend/storage/
+submission/
 *.db
 *.sqlite3
 
