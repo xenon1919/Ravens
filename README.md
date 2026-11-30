@@ -1,54 +1,53 @@
 # Ravens
 
-Two-host AI audio revision platform built around a modular FastAPI monolith, PostgreSQL + pgvector, Push-to-Talk voice Q&A, and an adaptive learning loop.
+**Inclusive Education — Voice-First AI Study Buddy for India.**
 
-## Team Ownership & Git Branches
+Ravens turns dense Indian textbook PDFs (such as NCERT chapters) into interactive **two-host spoken audio lessons**, **Push-to-Talk voice Q&A**, and **voice-answered adaptive quizzes** across Indian languages (`English (India)`, `Hinglish`, `Hindi`, `Tamil`, `Telugu`, `Bengali`, `Marathi`).
 
-| Branch | Owner | Owns |
-| :--- | :--- | :--- |
-| `main` | Shared (Merge target) | Base scaffold, `docker-compose.yml`, `backend/app/contracts.py` |
-| `rishi/app-audio` | **Rishi** | `frontend/`, `backend/app/api/`, `backend/app/audio/`, `backend/app/adaptive/`, `backend/app/db/` |
-| `kirti/rag-llm-eval` | **Kirti** | `backend/ai_engine/` (`ingest.py`, `rag.py`, `dialogue.py`, `evals.py`) |
+**Runs completely out-of-the-box with zero secret keys** (local PDF extraction + deterministic local RAG retrieval + offline Windows SAPI / cross-platform Browser Two-Voice TTS + Web Speech STT), and seamlessly upgrades to OpenAI + `pgvector` when `OPENAI_API_KEY` and PostgreSQL are configured.
 
-### Git Workflow
-1. Work on your assigned branch (`rishi/app-audio` for Rishi, `kirti/rag-llm-eval` for Kirti).
-2. Only touch `backend/app/contracts.py` when both teammates agree on a schema change.
-3. Merge into `main` at each milestone:
-   ```bash
-   git checkout main
-   git pull origin main
-   git merge --no-ff rishi/app-audio
-   git merge --no-ff kirti/rag-llm-eval
-   ```
+## Quick Start (Zero Secret Keys Required)
 
-## Quick Start
-
-### 1. Database (PostgreSQL + pgvector)
-```bash
-docker compose up -d
-```
-*(Without Docker, the backend automatically falls back to local SQLite for `rishi/app-audio` UI/audio testing.)*
-
-### 2. Backend (FastAPI)
+### 1. Backend (FastAPI)
 ```bash
 cd backend
 python -m venv .venv
 # Windows: .venv\Scripts\activate
+# macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
 uvicorn app.main:app --reload --port 8000
 ```
-- By default `USE_MOCK_AI=true` so you can build & demo UI, TTS/STT, and Adaptive Loop immediately.
-- Once `backend/ai_engine/` is ready, set `USE_MOCK_AI=false` in `.env`.
 
-### 3. Frontend (React + Vite)
+### 2. Frontend (React + Vite)
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
 
-### 4. Run Backend Smoke Tests
+Open **`http://localhost:5173`**, click **"Try Sample NCERT Chapter"** (or upload any PDF), and hold **"Hold to Speak Command"** to run the full flow by voice.
+
+### Optional: Full OpenAI RAG + `pgvector` Mode
+```bash
+docker compose up -d
+```
+Then set in `backend/.env`:
+```env
+USE_MOCK_AI=false
+OPENAI_API_KEY=your-key-here
+DATABASE_URL=postgresql+psycopg://ravens:ravens@localhost:5432/ravens
+```
+
+## Run Tests
 ```bash
 cd backend
-pytest
+pytest -v
 ```
+
+## Team Ownership & Git Branches
+
+| Branch | Owner | Owns |
+| :--- | :--- | :--- |
+| `main` | Shared (Integrated) | Full integrated prototype (`frontend/`, `backend/app/`, `backend/ai_engine/`) |
+| `rishi/app-audio` | **Rishi** | `frontend/`, `backend/app/api/`, `backend/app/audio/`, `backend/app/adaptive/`, `backend/app/db/` |
+| `kirti/rag-llm-eval` | **Kirti** | `backend/ai_engine/` (`ingest.py`, `rag.py`, `dialogue.py`, `evals.py`) |

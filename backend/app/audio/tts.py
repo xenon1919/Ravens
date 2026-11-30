@@ -12,6 +12,7 @@ from __future__ import annotations
 import io
 import json
 import math
+import platform
 import struct
 import subprocess
 import tempfile
@@ -178,13 +179,21 @@ def _synthesize_elevenlabs_mp3(output_path: Path, turns: list[DialogueTurn]) -> 
     output_path.write_bytes(bytes(audio_bytes))
 
 
+def effective_tts_provider() -> str:
+    """Return active TTS provider after resolving 'auto' for the host OS."""
+    provider = settings.tts_provider.lower()
+    if provider == "auto":
+        return "sapi" if platform.system() == "Windows" else "mock"
+    return provider
+
+
 def synthesize_dialogue(
     episode_id: str, turns: list[DialogueTurn], speed: float = 1.0
 ) -> str:
     """Convert a two-host dialogue script into a stitched audio file and return its URL path."""
     audio_dir = settings.storage_dir / "audio"
     audio_dir.mkdir(parents=True, exist_ok=True)
-    provider = settings.tts_provider.lower()
+    provider = effective_tts_provider()
 
     if provider == "elevenlabs":
         output_file = audio_dir / f"{episode_id}.mp3"
@@ -192,7 +201,12 @@ def synthesize_dialogue(
         return f"/media/audio/{episode_id}.mp3"
 
     output_file = audio_dir / f"{episode_id}.wav"
-    if provider == "openai":
+    if provider == "auto":
+        try:
+            _synthesize_sapi_wav(output_file, turns, speed=speed)
+        except Exception:
+            _write_chime_wav(output_file, turns, speed=speed)
+    elif provider == "openai":
         _synthesize_openai_wav(output_file, turns, speed=speed)
     elif provider == "sapi":
         try:

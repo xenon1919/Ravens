@@ -21,8 +21,8 @@ class Settings(BaseSettings):
     embedding_model: str = "text-embedding-3-small"
 
     # Speech settings (Rishi)
-    stt_provider: str = "mock"
-    tts_provider: str = "mock"
+    stt_provider: str = "browser"
+    tts_provider: str = "auto"
     elevenlabs_api_key: str = ""
     host_a_voice_id: str = ""
     host_b_voice_id: str = ""

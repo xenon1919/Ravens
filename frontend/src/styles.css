@@ -25,7 +25,7 @@ header {
   justify-content: space-between;
   align-items: center;
   gap: 16px;
-  margin-bottom: 24px;
+  margin-bottom: 20px;
   border-bottom: 1px solid #1e293b;
   padding-bottom: 16px;
 }
@@ -33,6 +33,24 @@ header {
 .status-bar {
   color: #94a3b8;
   font-size: 0.9rem;
+}
+
+.voice-hero {
+  background: linear-gradient(135deg, #1e1b4b 0%, #131c31 65%, #064e3b 100%);
+  border: 1px solid #4338ca;
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.voice-hero h2 {
+  margin: 0 0 6px 0;
+}
+
+.voice-hero p {
+  margin: 0 0 14px 0;
+  color: #cbd5e1;
+  font-size: 0.92rem;
 }
 
 .grid {
@@ -87,6 +105,17 @@ button:hover:not(:disabled) {
   background: #4f46e5;
 }
 
+button.voice-primary {
+  background: #10b981;
+  color: #052e16;
+  padding: 12px 18px;
+  font-size: 0.98rem;
+}
+
+button.voice-primary:hover:not(:disabled) {
+  background: #34d399;
+}
+
 button.secondary {
   background: #1e293b;
   border: 1px solid #334155;
@@ -103,7 +132,8 @@ button:disabled {
 }
 
 button.ptt-active {
-  background: #ef4444;
+  background: #ef4444 !important;
+  color: white !important;
   animation: pulse 1s infinite;
 }
 
@@ -143,6 +173,11 @@ input[type="number"] {
 
 .turn.host-b {
   border-left: 3px solid #10b981;
+}
+
+.turn.speaking {
+  border-color: #f59e0b;
+  background: #172036;
 }
 
 .badge {

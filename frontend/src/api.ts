@@ -60,6 +60,23 @@ export interface QuizAttempt {
   weak_concepts: string[];
 }
 
+export interface VoiceCommandResponse {
+  transcript: string;
+  action: string;
+  spoken_reply: string;
+  reply_audio_url: string;
+  document?: DocumentInfo | null;
+  episode?: EpisodeResponse | null;
+  qa?: {
+    answer_text: string;
+    citations: string[];
+    detected_struggle_topic?: string | null;
+    faithfulness_score?: number | null;
+  } | null;
+  quiz?: QuizQuestion[] | null;
+  updated_profile: StudentProfile;
+}
+
 export async function fetchHealth(): Promise<HealthInfo> {
   const res = await fetch(`${API_BASE}/api/health`);
   if (!res.ok) throw new Error(await res.text());
@@ -72,6 +89,14 @@ export async function uploadPdf(file: File): Promise<DocumentInfo> {
   const res = await fetch(`${API_BASE}/api/documents/upload`, {
     method: "POST",
     body: form,
+  });
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+export async function loadSampleDocument(): Promise<DocumentInfo> {
+  const res = await fetch(`${API_BASE}/api/documents/load-sample`, {
+    method: "POST",
   });
   if (!res.ok) throw new Error(await res.text());
   return res.json();
@@ -128,6 +153,39 @@ export async function fetchEpisodes(
   const params = new URLSearchParams({ student_id: studentId });
   if (docId) params.set("doc_id", docId);
   const res = await fetch(`${API_BASE}/api/episodes?${params.toString()}`);
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+export async function transcribeClip(
+  opts: { audioBlob?: Blob; fallbackText?: string }
+): Promise<{ transcript: string }> {
+  const form = new FormData();
+  if (opts.fallbackText) form.append("fallback_text", opts.fallbackText);
+  if (opts.audioBlob) form.append("audio", opts.audioBlob, "clip.webm");
+  const res = await fetch(`${API_BASE}/api/stt/transcribe`, {
+    method: "POST",
+    body: form,
+  });
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+export async function sendVoiceCommand(opts: {
+  docId?: string;
+  audioBlob?: Blob;
+  commandText?: string;
+  studentId?: string;
+}): Promise<VoiceCommandResponse> {
+  const form = new FormData();
+  form.append("student_id", opts.studentId || "demo-student");
+  if (opts.docId) form.append("doc_id", opts.docId);
+  if (opts.commandText) form.append("command_text", opts.commandText);
+  if (opts.audioBlob) form.append("audio", opts.audioBlob, "command.webm");
+  const res = await fetch(`${API_BASE}/api/voice/command`, {
+    method: "POST",
+    body: form,
+  });
   if (!res.ok) throw new Error(await res.text());
   return res.json();
 }

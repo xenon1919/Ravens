@@ -1,6 +1,6 @@
 """AI Engine package owned by Kirti (RAG & LLM Eval Lead).
 
-Toggle USE_MOCK_AI=false in .env once real RAG + LLM Eval implementations are ready.
+Automatically uses zero-secret-key local RAG engine when USE_MOCK_AI=true or OPENAI_API_KEY is empty.
 """
 
 from app.config import settings
@@ -9,8 +9,8 @@ from ai_engine.mock_engine import MockAIEngine
 
 
 def get_ai_engine() -> AIEngineProtocol:
-    """Return the active AI engine (mock for parallel UI/audio dev, or real RAG+Eval engine)."""
-    if settings.use_mock_ai:
+    """Return active AI engine (full OpenAI RAG+Eval when key + USE_MOCK_AI=false, else zero-key local RAG)."""
+    if settings.use_mock_ai or not settings.openai_api_key.strip():
         return MockAIEngine()
 
     from ai_engine.rag import RavensAIEngine
