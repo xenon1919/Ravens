@@ -1,9 +1,8 @@
 """FastAPI REST API routes for Ravens (Rishi)."""
 
-from pathlib import Path
 from uuid import uuid4
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
@@ -12,6 +11,7 @@ from app.adaptive.engine import (
     apply_qa_signal,
     apply_quiz_signal,
     get_or_create_profile,
+    reset_adaptive_signals,
     update_preferences,
 )
 from app.audio.stt import transcribe_audio
@@ -67,7 +67,12 @@ class AskResponse(BaseModel):
 
 @router.get("/health")
 def health() -> dict:
-    return {"status": "ok", "mock_ai": settings.use_mock_ai}
+    return {
+        "status": "ok",
+        "mock_ai": settings.use_mock_ai,
+        "tts_provider": settings.tts_provider,
+        "stt_provider": settings.stt_provider,
+    }
 
 
 @router.post("/documents/upload")
@@ -78,9 +83,12 @@ async def upload_document(
     if not file.filename or not file.filename.lower().endswith(".pdf"):
         raise HTTPException(status_code=400, detail="Only PDF files are supported.")
 
+    content = await file.read()
+    if not content:
+        raise HTTPException(status_code=400, detail="Uploaded PDF file is empty.")
+
     doc_id = f"doc_{uuid4().hex[:10]}"
     dest = settings.storage_dir / "pdfs" / f"{doc_id}.pdf"
-    content = await file.read()
     dest.write_bytes(content)
 
     ai = get_ai_engine()
@@ -130,6 +138,11 @@ def save_profile(profile: StudentProfile, db: Session = Depends(get_db)) -> Stud
     return update_preferences(db, profile)
 
 
+@router.post("/profile/reset/{student_id}", response_model=StudentProfile)
+def reset_profile(student_id: str, db: Session = Depends(get_db)) -> StudentProfile:
+    return reset_adaptive_signals(db, student_id)
+
+
 @router.post("/episodes/generate", response_model=EpisodeResponse)
 def generate_episode(req: EpisodeRequest, db: Session = Depends(get_db)) -> EpisodeResponse:
     doc = db.get(DocumentModel, req.doc_id)
@@ -164,6 +177,28 @@ def generate_episode(req: EpisodeRequest, db: Session = Depends(get_db)) -> Epis
     )
 
 
+@router.get("/episodes")
+def list_episodes(
+    doc_id: str | None = Query(None),
+    student_id: str = Query("demo-student"),
+    db: Session = Depends(get_db),
+) -> list[dict]:
+    query = db.query(EpisodeModel).filter(EpisodeModel.student_id == student_id)
+    if doc_id:
+        query = query.filter(EpisodeModel.doc_id == doc_id)
+    rows = query.order_by(EpisodeModel.created_at.desc()).limit(20).all()
+    return [
+        {
+            "episode_id": r.episode_id,
+            "doc_id": r.doc_id,
+            "topic": r.topic,
+            "audio_url": r.audio_url,
+            "dialogue": r.dialogue,
+        }
+        for r in rows
+    ]
+
+
 @router.post("/ask", response_model=AskResponse)
 async def ask_question(
     doc_id: str = Form(...),
@@ -175,9 +210,12 @@ async def ask_question(
     if db.get(DocumentModel, doc_id) is None:
         raise HTTPException(status_code=404, detail=f"Document '{doc_id}' not found.")
 
-    audio_path = settings.storage_dir / "audio" / f"ptt_{uuid4().hex[:8]}.webm"
+    audio_path = None
     if audio is not None:
-        audio_path.write_bytes(await audio.read())
+        audio_bytes = await audio.read()
+        if audio_bytes:
+            audio_path = settings.storage_dir / "audio" / f"ptt_{uuid4().hex[:8]}.webm"
+            audio_path.write_bytes(audio_bytes)
 
     transcript = transcribe_audio(audio_path, fallback_text=question_text)
     profile = get_or_create_profile(db, student_id)
@@ -235,3 +273,26 @@ def submit_quiz(req: QuizSubmitRequest, db: Session = Depends(get_db)) -> QuizSu
 
     updated_profile = apply_quiz_signal(db, req.student_id, req.question.topic, eval_result)
     return QuizSubmitResponse(evaluation=eval_result, updated_profile=updated_profile)
+
+
+@router.get("/attempts/{student_id}")
+def list_attempts(student_id: str, db: Session = Depends(get_db)) -> list[dict]:
+    rows = (
+        db.query(QuizAttemptModel)
+        .filter(QuizAttemptModel.student_id == student_id)
+        .order_by(QuizAttemptModel.created_at.desc())
+        .limit(20)
+        .all()
+    )
+    return [
+        {
+            "id": r.id,
+            "doc_id": r.doc_id,
+            "question_id": r.question_id,
+            "topic": r.topic,
+            "is_correct": r.is_correct,
+            "score": r.score,
+            "weak_concepts": r.weak_concepts,
+        }
+        for r in rows
+    ]
