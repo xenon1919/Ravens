@@ -1,6 +1,7 @@
 """FastAPI application entrypoint for Ravens."""
 
 from contextlib import asynccontextmanager
+from pathlib import Path
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
@@ -28,3 +29,7 @@ app.add_middleware(
 
 app.mount("/media", StaticFiles(directory=str(settings.storage_dir)), name="media")
 app.include_router(router)
+
+FRONTEND_DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
+if FRONTEND_DIST.is_dir():
+    app.mount("/", StaticFiles(directory=str(FRONTEND_DIST), html=True), name="frontend")
