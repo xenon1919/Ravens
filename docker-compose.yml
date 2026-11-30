@@ -17,5 +17,26 @@ services:
       timeout: 5s
       retries: 5
 
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ravens-app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+    environment:
+      APP_NAME: Ravens
+      USE_MOCK_AI: ${USE_MOCK_AI:-true}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-ravens}:${POSTGRES_PASSWORD:-ravens}@db:5432/${POSTGRES_DB:-ravens}
+      STORAGE_DIR: /app/backend/storage
+      STT_PROVIDER: ${STT_PROVIDER:-browser}
+      TTS_PROVIDER: ${TTS_PROVIDER:-auto}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      ELEVENLABS_API_KEY: ${ELEVENLABS_API_KEY:-}
+
 volumes:
   ravens_pgdata:

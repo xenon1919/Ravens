@@ -6,9 +6,16 @@ Ravens turns dense Indian textbook PDFs (such as NCERT chapters) into interactiv
 
 **Runs completely out-of-the-box with zero secret keys** (local PDF extraction + deterministic local RAG retrieval + offline Windows SAPI / cross-platform Browser Two-Voice TTS + Web Speech STT), and seamlessly upgrades to OpenAI + `pgvector` when `OPENAI_API_KEY` and PostgreSQL are configured.
 
-## Quick Start (Zero Secret Keys Required)
+## Quick Start (Zero Secret Keys, No `.env` Required)
 
-### 1. Backend (FastAPI)
+### Option A: One-Command Docker Startup (Recommended)
+```bash
+docker compose up --build
+```
+Open **`http://localhost:3000`** — starts PostgreSQL + `pgvector`, FastAPI backend, and the React UI with zero secret keys or `.env` file needed. Click **"Try Sample NCERT Chapter"** (or upload any PDF) and speak!
+
+### Option B: Local Dev Without Docker
+#### 1. Backend (FastAPI)
 ```bash
 cd backend
 python -m venv .venv

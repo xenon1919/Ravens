@@ -1,0 +1,12 @@
+.git
+.venv
+backend/.venv
+backend/storage
+frontend/node_modules
+frontend/dist
+submission
+.vercel
+.env
+backend/.env
+__pycache__
+*.pyc

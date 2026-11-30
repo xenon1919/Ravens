@@ -26,8 +26,9 @@ def get_db() -> Generator[Session, None, None]:
 
 
 def init_db() -> None:
-    """Create tables if they do not exist."""
+    """Ensure pgvector extension (on Postgres) and create all tables if missing."""
     from app.db import models  # noqa: F401
-    from ai_engine import ingest  # noqa: F401
+    from ai_engine import ingest
 
+    ingest.ensure_chunk_store(engine)
     Base.metadata.create_all(bind=engine)
