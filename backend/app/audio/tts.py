@@ -9,6 +9,8 @@ Supports:
 
 from __future__ import annotations
 
+import asyncio
+import concurrent.futures
 import io
 import json
 import math
@@ -181,11 +183,39 @@ def _synthesize_elevenlabs_mp3(output_path: Path, turns: list[DialogueTurn]) -> 
     output_path.write_bytes(bytes(audio_bytes))
 
 
+def _synthesize_edge_mp3(output_path: Path, turns: list[DialogueTurn], speed: float = 1.0) -> None:
+    """Synthesize two-host Indian neural voices via edge-tts (zero API keys)."""
+    import edge_tts
+
+    pct = round((max(0.75, min(1.5, speed)) - 1.0) * 100)
+    rate_str = f"{pct:+d}%"
+
+    async def _run() -> bytes:
+        audio_bytes = bytearray()
+        for turn in turns:
+            voice = "en-IN-NeerjaExpressiveNeural" if turn.speaker == "host_a" else "en-IN-PrabhatNeural"
+            comm = edge_tts.Communicate(turn.text, voice=voice, rate=rate_str)
+            async for chunk in comm.stream():
+                if chunk["type"] == "audio":
+                    audio_bytes.extend(chunk["data"])
+        return bytes(audio_bytes)
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
+        data = pool.submit(asyncio.run, _run()).result(timeout=60)
+    if not data:
+        raise RuntimeError("edge-tts returned empty audio.")
+    output_path.write_bytes(data)
+
+
 def effective_tts_provider() -> str:
-    """Return active TTS provider after resolving 'auto' for the host OS."""
+    """Return active TTS provider after resolving 'auto' for the host environment."""
     provider = settings.tts_provider.lower()
     if provider == "auto":
-        return "sapi" if platform.system() == "Windows" else "mock"
+        try:
+            import edge_tts  # noqa: F401
+            return "edge"
+        except ImportError:
+            return "sapi" if platform.system() == "Windows" else "mock"
     return provider
 
 
@@ -202,19 +232,22 @@ def synthesize_dialogue(
         _synthesize_elevenlabs_mp3(output_file, turns)
         return f"/media/audio/{episode_id}.mp3"
 
+    if provider == "edge":
+        output_file = audio_dir / f"{episode_id}.mp3"
+        try:
+            _synthesize_edge_mp3(output_file, turns, speed=speed)
+            return f"/media/audio/{episode_id}.mp3"
+        except Exception:
+            pass  # Fall back to local SAPI or mock chime if offline
+
     output_file = audio_dir / f"{episode_id}.wav"
-    if provider == "auto":
+    if provider in ("auto", "edge", "sapi"):
         try:
             _synthesize_sapi_wav(output_file, turns, speed=speed)
         except Exception:
             _write_chime_wav(output_file, turns, speed=speed)
     elif provider == "openai":
         _synthesize_openai_wav(output_file, turns, speed=speed)
-    elif provider == "sapi":
-        try:
-            _synthesize_sapi_wav(output_file, turns, speed=speed)
-        except Exception:
-            _write_chime_wav(output_file, turns, speed=speed)
     elif provider == "mock":
         _write_chime_wav(output_file, turns, speed=speed)
     else:
