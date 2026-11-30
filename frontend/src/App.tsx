@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  API_BASE,
   askQuestion,
   DialogueTurn,
   DocumentInfo,
@@ -17,6 +16,7 @@ import {
   QuizAttempt,
   QuizQuestion,
   resetProfile,
+  resolveMediaUrl,
   saveProfile,
   sendVoiceCommand,
   StudentProfile,
@@ -549,7 +549,7 @@ export default function App() {
               <audio
                 controls
                 autoPlay
-                src={`${API_BASE}${voiceReply.reply_audio_url}`}
+                src={resolveMediaUrl(voiceReply.reply_audio_url)}
                 style={{ width: "100%", marginTop: 8 }}
               />
             )}
@@ -644,7 +644,7 @@ export default function App() {
               <audio
                 ref={audioRef}
                 controls
-                src={`${API_BASE}${episode.audio_url}`}
+                src={resolveMediaUrl(episode.audio_url)}
                 style={{ width: "100%" }}
               />
 
@@ -773,7 +773,7 @@ export default function App() {
                   <audio
                     controls
                     autoPlay
-                    src={`${API_BASE}${qaResult.answer_audio_url}`}
+                    src={resolveMediaUrl(qaResult.answer_audio_url)}
                     style={{ width: "100%" }}
                   />
                 )}

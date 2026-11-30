@@ -10,10 +10,12 @@ Supports:
 from __future__ import annotations
 
 import asyncio
+import base64
 import concurrent.futures
 import io
 import json
 import math
+import os
 import platform
 import struct
 import subprocess
@@ -219,6 +221,14 @@ def effective_tts_provider() -> str:
     return provider
 
 
+def _format_audio_url(file_path: Path, media_url: str, mime: str) -> str:
+    """Return inline data URI on stateless serverless (Vercel), or static /media path locally."""
+    if os.environ.get("VERCEL"):
+        encoded = base64.b64encode(file_path.read_bytes()).decode("ascii")
+        return f"data:{mime};base64,{encoded}"
+    return media_url
+
+
 def synthesize_dialogue(
     episode_id: str, turns: list[DialogueTurn], speed: float = 1.0
 ) -> str:
@@ -230,13 +240,13 @@ def synthesize_dialogue(
     if provider == "elevenlabs":
         output_file = audio_dir / f"{episode_id}.mp3"
         _synthesize_elevenlabs_mp3(output_file, turns)
-        return f"/media/audio/{episode_id}.mp3"
+        return _format_audio_url(output_file, f"/media/audio/{episode_id}.mp3", "audio/mpeg")
 
     if provider == "edge":
         output_file = audio_dir / f"{episode_id}.mp3"
         try:
             _synthesize_edge_mp3(output_file, turns, speed=speed)
-            return f"/media/audio/{episode_id}.mp3"
+            return _format_audio_url(output_file, f"/media/audio/{episode_id}.mp3", "audio/mpeg")
         except Exception:
             pass  # Fall back to local SAPI or mock chime if offline
 
@@ -253,7 +263,7 @@ def synthesize_dialogue(
     else:
         raise ValueError(f"Unsupported TTS_PROVIDER '{settings.tts_provider}'.")
 
-    return f"/media/audio/{episode_id}.wav"
+    return _format_audio_url(output_file, f"/media/audio/{episode_id}.wav", "audio/wav")
 
 
 def synthesize_reply(reply_id: str, text: str, speed: float = 1.0) -> str:

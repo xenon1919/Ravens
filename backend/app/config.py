@@ -1,10 +1,13 @@
 """Application settings loaded from environment variables."""
 
+import os
 from pathlib import Path
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 BASE_DIR = Path(__file__).resolve().parents[1]
+IS_VERCEL = bool(os.environ.get("VERCEL"))
+DEFAULT_STORAGE = Path("/tmp/ravens_storage") if IS_VERCEL else BASE_DIR / "storage"
 
 
 class Settings(BaseSettings):
@@ -12,8 +15,8 @@ class Settings(BaseSettings):
 
     app_name: str = "Ravens"
     use_mock_ai: bool = True
-    database_url: str = f"sqlite:///{(BASE_DIR / 'storage' / 'ravens.db').as_posix()}"
-    storage_dir: Path = BASE_DIR / "storage"
+    database_url: str = f"sqlite:///{(DEFAULT_STORAGE / 'ravens.db').as_posix()}"
+    storage_dir: Path = DEFAULT_STORAGE
 
     # AI / RAG settings (Kirti)
     openai_api_key: str = ""
