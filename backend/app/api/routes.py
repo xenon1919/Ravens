@@ -92,14 +92,18 @@ async def upload_document(
     dest.write_bytes(content)
 
     ai = get_ai_engine()
-    ingest_res = ai.ingest_document(doc_id=doc_id, file_path=str(dest))
+    try:
+        ingest_res = ai.ingest_document(doc_id=doc_id, file_path=str(dest))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
+    topics = ingest_res.topics or ["Overview"]
     row = DocumentModel(
         doc_id=doc_id,
         filename=file.filename,
         file_path=str(dest),
         chunk_count=ingest_res.chunk_count,
-        topics=ingest_res.topics,
+        topics=topics,
         status=ingest_res.status,
     )
     db.add(row)
@@ -108,7 +112,7 @@ async def upload_document(
         "doc_id": doc_id,
         "filename": file.filename,
         "chunk_count": ingest_res.chunk_count,
-        "topics": ingest_res.topics,
+        "topics": topics,
         "status": ingest_res.status,
     }
 

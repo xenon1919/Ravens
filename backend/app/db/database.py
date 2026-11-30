@@ -28,5 +28,6 @@ def get_db() -> Generator[Session, None, None]:
 def init_db() -> None:
     """Create tables if they do not exist."""
     from app.db import models  # noqa: F401
+    from ai_engine import ingest  # noqa: F401
 
     Base.metadata.create_all(bind=engine)
